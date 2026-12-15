@@ -1,5 +1,9 @@
 # Revision history for reflex-vty
 
+## Unreleased
+
+* Fix: `textWithAlignment` and `wrapTextImage` now align text. Previously every line was drawn left-aligned, as `wrapTextImage` dropped each line's offset.
+
 ## 1.3.0.1
 
 * Support Vty 6.7 in the library and PTY test driver.

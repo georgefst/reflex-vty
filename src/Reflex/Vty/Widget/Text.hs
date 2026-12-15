@@ -86,12 +86,11 @@ textWithAlignment alignment t = do
 wrapTextImage :: TextAlignment -> Int -> V.Attr -> Text -> V.Image
 wrapTextImage alignment maxWidth attrs =
   V.vertCat
-    . concatMap (fmap (V.string attrs . T.unpack) . wrapLine)
+    . concatMap (fmap wrappedLineImage . wrapWithOffsetAndAlignment alignment maxWidth 0)
     . T.split (== '\n')
   where
-    wrapLine =
-      map _wrappedLines_text
-        . wrapWithOffsetAndAlignment alignment maxWidth 0
+    wrappedLineImage l =
+      V.translateX (_wrappedLines_offset l) . V.string attrs . T.unpack $ _wrappedLines_text l
 
 -- | Renders any behavior whose value can be converted to
 -- 'String' as text
