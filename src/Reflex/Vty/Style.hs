@@ -426,8 +426,13 @@ brightWhite = V.brightWhite
 -- 'V.rgbColor' (which downsamples to the 256-color cube at construction), this
 -- preserves the full 24-bit 'V.RGBColor' so the host can downsample once per
 -- frame based on the detected 'Reflex.Vty.ColorProfile.ColorProfile'.
+--
+-- The components are kept as they are, as terminals take them to be sRGB.
+-- Not vty's 'V.srgbColor', which converts them to linear RGB, so that the
+-- terminal shows them much darker: @rgbColor 40 42 54@, say, as if it were
+-- @rgbColor 5 6 9@.
 rgbColor :: Int -> Int -> Int -> Color
-rgbColor = V.srgbColor
+rgbColor = V.linearColor
 
 ----------------------------------------------------------------------------
 -- Border style presets
