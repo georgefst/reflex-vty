@@ -15,7 +15,6 @@ import Reflex
 
 import Example.Common
 import Reflex.Vty
-import Reflex.Vty.Canvas
 
 -- | A small canvas board driven by the arrow keys. A two-column glyph and a
 -- combining-mark glyph sit on a checkerboard that shows through transparency.

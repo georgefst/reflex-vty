@@ -9,7 +9,6 @@ import Data.Time (getCurrentTime)
 import GHC.Clock (getMonotonicTimeNSec)
 import qualified Graphics.Vty as V
 import Reflex
-import Reflex.Time (tickLossyFrom')
 
 import Example.Common
 import Reflex.Vty
@@ -37,8 +36,8 @@ simple = do
     performEvent $
       attachWith
         ( \startNSec _tickInfo -> do
-            now <- liftIO getMonotonicTimeNSec
-            pure $ max 0 (5 - fromIntegral ((now - startNSec) `div` 1000000000) :: Int)
+            now' <- liftIO getMonotonicTimeNSec
+            pure $ max 0 (5 - fromIntegral ((now' - startNSec) `div` 1000000000) :: Int)
         )
         startBehavior
         tick
