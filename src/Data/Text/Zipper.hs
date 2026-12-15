@@ -21,7 +21,7 @@ import Data.Text.Internal (Text (..))
 import Data.Text.Internal.Fusion (stream)
 import Data.Text.Internal.Fusion.Types (Step (..), Stream (..))
 import Data.Text.Unsafe
-import Graphics.Text.Width (wcwidth)
+import Graphics.Text.Width (safeWcwidth)
 
 -- | A zipper of the logical text input contents (the "document"). The lines
 -- before the line containing the cursor are stored in reverse order.
@@ -284,8 +284,12 @@ dropWidth n = snd . splitAtWidth n
 -- This is implemented using wcwidth from Vty such that it matches what will
 -- be displayed on the terminal. Note that this method can change depending
 -- on how vty is configed. Please see vty documentation for details.
+--
+-- Control characters, such as tabs, for which wcwidth gives -1, count as zero
+-- columns, as they do in the width Vty gives an 'Graphics.Vty.Image' of them.
+-- Counting them as -1 would let 'takeWidth' take more than it was asked for.
 charWidth :: Char -> Int
-charWidth = wcwidth
+charWidth = safeWcwidth
 
 -- | Get the width of the text in a set of 'Span's, taking into account unicode character widths
 spansWidth :: [Span tag] -> Int
