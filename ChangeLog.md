@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Fix: `textWithAlignment` and `wrapTextImage` now align text. Previously every line was drawn left-aligned, as `wrapTextImage` dropped each line's offset.
+* Fix: pane mouse capture survives unrelated button presses/releases. The owning button's release (or an unspecified-button release) completes the gesture, so nested overlays can settle deferred visibility without losing that release.
 
 ## 1.3.0.1
 
