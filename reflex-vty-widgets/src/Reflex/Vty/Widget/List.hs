@@ -14,6 +14,8 @@
 module Reflex.Vty.Widget.List
   ( SelectListConfig (..)
   , SelectList (..)
+  , ListCommand (..)
+  , defaultListKeyMap
   , selectList
   ) where
 
@@ -24,22 +26,44 @@ import Data.Default (Default (..))
 import Data.List (elemIndex)
 import Data.Map.Ordered (OMap)
 import qualified Data.Map.Ordered as OMap
+import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, listToMaybe)
 import qualified Graphics.Vty as V
 import Reflex
 import qualified Reflex.Vty as Core
+import Reflex.Vty.Widget.Key (KeyBinding (..), KeyMap (..), dispatchTable)
+
+-- | What the list's keys do.
+data ListCommand
+  = ListPrevious
+  | ListNext
+  | ListActivate
+  deriving (Eq, Show)
+
+-- | Up and Down move the selection; Enter activates it.
+defaultListKeyMap :: KeyMap ListCommand
+defaultListKeyMap =
+  KeyMap
+    [ KeyBinding ListPrevious [(V.KUp, [])] "previous item" True
+    , KeyBinding ListNext [(V.KDown, [])] "next item" True
+    , KeyBinding ListActivate [(V.KEnter, [])] "activate" True
+    ]
 
 -- | Configuration for a select list. The default never requests a
--- selection change.
-newtype SelectListConfig t k = SelectListConfig
+-- selection change, and uses 'defaultListKeyMap'.
+data SelectListConfig t k = SelectListConfig
   { _selectListConfig_setSelection :: Event t k
   -- ^ Select a key when it is present; ignored when absent.
+  , _selectListConfig_keys :: Dynamic t (KeyMap ListCommand)
+  -- ^ The keys that move and activate the selection. Only these do:
+  -- nothing is bound otherwise.
   }
 
 instance Reflex t => Default (SelectListConfig t k) where
   def =
     SelectListConfig
       { _selectListConfig_setSelection = never
+      , _selectListConfig_keys = pure defaultListKeyMap
       }
 
 -- | The live result of a select list.
@@ -47,7 +71,7 @@ data SelectList t k = SelectList
   { _selectList_selection :: Dynamic t (Maybe k)
   -- ^ The currently selected key, if any.
   , _selectList_activate :: Event t k
-  -- ^ Fires for Enter, carrying the current selection.
+  -- ^ Fires for 'ListActivate', carrying the current selection.
   }
 
 -- | Internal state: the current key order, selection, scroll offset
@@ -153,12 +177,12 @@ applyClick y st
 -- * The initial selection is the first key of a nonempty map. An empty
 --   map has no selection; when an empty map becomes nonempty, the
 --   first key is selected.
--- * Up and Down (no modifiers) move the selection by one row,
---   saturating at both ends. They are removed from the input that
---   reaches the row renderers.
--- * Enter (no modifiers) fires '_selectList_activate' for the current
---   selection and is removed from the renderers' input. With no
---   selection it does nothing and fires nothing.
+-- * The keys in '_selectListConfig_keys' ('defaultListKeyMap' by
+--   default: Up, Down and Enter) move the selection by one row,
+--   saturating at both ends, or fire '_selectList_activate' for the
+--   current selection, which does nothing with no selection. They are
+--   removed from the input that reaches the row renderers, as by
+--   'Reflex.Vty.Widget.Key.withKeyMap'.
 -- * A left mouse press (or release) on a visible row selects it.
 -- * Selection tracks the key, not its position: inserting or
 --   reordering other keys leaves the selected key selected. If the
@@ -194,22 +218,23 @@ selectList cfg itemsD render = do
   i <- Core.input
   hD <- Core.displayHeight
   pb <- getPostBuild
-  let moveE =
-        leftmost
-          [ (-1) <$ ffilter (== V.EvKey V.KUp []) i
-          , 1 <$ ffilter (== V.EvKey V.KDown []) i
-          ]
-      enterE = () <$ ffilter (== V.EvKey V.KEnter []) i
+  let table = current (dispatchTable <$> _selectListConfig_keys cfg)
+      commandE = attachWithMaybe lookupKey table i
+      lookupKey tbl = \case
+        V.EvKey k mods -> Map.lookup (k, mods) tbl
+        _ -> Nothing
+      moveE = fforMaybe commandE $ \case
+        ListPrevious -> Just (-1)
+        ListNext -> Just 1
+        ListActivate -> Nothing
+      enterE = () <$ ffilter (== ListActivate) commandE
       clickE = fforMaybe i $ \case
         V.EvMouseDown _ y V.BLeft _ -> Just y
         V.EvMouseUp _ y (Just V.BLeft) -> Just y
         _ -> Nothing
-      isListKey = \case
-        V.EvKey k [] -> k `elem` [V.KUp, V.KDown, V.KEnter]
-        _ -> False
       -- The same consumption mechanism as 'withKeyMap': matched keys
       -- are removed from what the row widgets receive.
-      rowInput = ffilter (not . isListKey) i
+      rowInput = attachWithMaybe (\tbl e -> maybe (Just e) (const Nothing) (lookupKey tbl e)) table i
       itemsF = uncurry applyItems <$> attachWith (,) (current hD) (updated itemsD)
       heightF = applyHeight <$> updated hD
       -- The initial height is read after build: sampling the layout

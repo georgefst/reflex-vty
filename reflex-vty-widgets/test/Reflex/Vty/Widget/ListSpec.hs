@@ -13,6 +13,7 @@ import Test.Hspec
 
 import Reflex.Vty.Test.AppHarness
 import Reflex.Vty.Test.Snapshot (Grid (..), RenderSpan (..), gridHeight, gridRows)
+import Reflex.Vty.Widget.Key (KeyBinding (..), KeyMap (..))
 import Reflex.Vty.Widget.List
 import "reflex-vty" Reflex.Vty.Widget
 
@@ -142,6 +143,27 @@ spec = describe "Reflex.Vty.Widget.List" $ do
       assertRow fFar 4 ">row8"
       stopApp driver
 
+  it "moves and activates with the configured keys only" $
+    withApp defaultVtyAppConfig (20, 5) (listAppWith customKeys) $ \driver -> do
+      fDown <- stepInput driver (V.EvKey V.KDown [])
+      frameObservation fDown `shouldBe` (Just 1, 0, Nothing)
+      fJ <- stepInput driver (V.EvKey (V.KChar 'j') [])
+      frameObservation fJ `shouldBe` (Just 2, 0, Nothing)
+      fEnter <- stepInput driver (V.EvKey V.KEnter [])
+      frameObservation fEnter `shouldBe` (Just 2, 0, Nothing)
+      fSpace <- stepInput driver (V.EvKey (V.KChar ' ') [])
+      frameObservation fSpace `shouldBe` (Just 2, 1, Just 2)
+      fK <- stepInput driver (V.EvKey (V.KChar 'k') [])
+      frameObservation fK `shouldBe` (Just 1, 1, Just 2)
+      stopApp driver
+  where
+    customKeys =
+      KeyMap
+        [ KeyBinding ListPrevious [(V.KChar 'k', [])] "up" True
+        , KeyBinding ListNext [(V.KChar 'j', [])] "down" True
+        , KeyBinding ListActivate [(V.KChar ' ', [])] "open" True
+        ]
+
 -- * Application under test
 
 data ListCmd
@@ -165,7 +187,11 @@ applyCmd cmd om = case cmd of
 
 -- | Eight rows, height one each, with the selected row prefixed @>@.
 listApp :: TestApp ListCmd ListObs
-listApp cmdEv =
+listApp = listAppWith defaultListKeyMap
+
+-- | 'listApp', with the given keys.
+listAppWith :: KeyMap ListCommand -> TestApp ListCmd ListObs
+listAppWith keys cmdEv =
   initManager_ $
     grout flex $ do
       itemsD <- foldDyn applyCmd initialItems (fforMaybe cmdEv itemCmd)
@@ -174,7 +200,7 @@ listApp cmdEv =
             _ -> Nothing
       sl <-
         selectList
-          SelectListConfig {_selectListConfig_setSelection = setE}
+          SelectListConfig {_selectListConfig_setSelection = setE, _selectListConfig_keys = pure keys}
           itemsD
           renderRow
       let actE = _selectList_activate sl

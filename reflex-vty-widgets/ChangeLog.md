@@ -4,6 +4,7 @@
 
 - `keyComboText` shows `KBackTab` as `Shift+Tab`.
 - Add `keyHelpLines`, the lines `keyHelp` draws, for sizing whatever shows them.
+- `selectList` takes its keys from `_selectListConfig_keys`, a `KeyMap ListCommand`, rather than always using Up, Down and Enter, which are now `defaultListKeyMap`, the default. Code building a `SelectListConfig` with only `_selectListConfig_setSelection` should update `def` instead.
 
 ## 0.1.0.0
 
