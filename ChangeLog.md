@@ -6,6 +6,7 @@
 * Fix: the built-in themes now use their published colours. Dracula's text is its `f8f8f2` rather than the terminal's white; Zenburn's background, border, title, link and focused button are from its palette; Gruvbox's border is its `bg3`, as for Vim's split; and Charm follows huh's `ThemeCharm`, with indigo and fuchsia accents rather than the terminal's magenta.
 * Add `_theme_success`, `_theme_warning`, `_theme_error`, `_theme_info`, `_theme_muted` and `_theme_selection` to `Theme`, for apps to show how things are going, secondary text and selections in the theme's own colours. A `Theme` built with record syntax, rather than by updating a built-in one, needs them too.
 * `defTheme`, and so `darkTheme`, now colour titles cyan and borders bright black, so that every built-in theme gives those a colour of their own.
+* Fix: pane mouse capture survives unrelated button presses/releases. The owning button's release (or an unspecified-button release) completes the gesture, so nested overlays can settle deferred visibility without losing that release.
 
 ## 1.3.0.1
 
