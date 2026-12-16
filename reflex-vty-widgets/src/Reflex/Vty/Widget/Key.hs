@@ -153,6 +153,7 @@ keyComboText (k, mods) =
     keyText :: V.Key -> Text
     keyText = \case
       V.KChar '\t' -> "Tab"
+      V.KBackTab -> "Shift+Tab"
       V.KChar ' ' -> "Space"
       V.KChar c
         | isGraphicAscii c -> T.singleton c
