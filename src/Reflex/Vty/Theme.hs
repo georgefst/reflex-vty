@@ -50,14 +50,14 @@ data Theme = Theme
 instance Default Theme where
   def = defTheme
 
--- | The default theme: no colors of its own, no transforms, links underlined. What colors it needs, for success and
--- so on, are the terminal's own, so they suit whatever background it has.
+-- | The default theme: no text or background colors of its own, no transforms, links underlined. What colors it does
+-- have, for titles, borders, success and so on, are the terminal's own, so they suit whatever background it has.
 defTheme :: Theme
 defTheme =
   Theme
     { _theme_default = def
-    , _theme_border = def
-    , _theme_title = withBold def
+    , _theme_border = withForeground brightBlack def
+    , _theme_title = withForeground cyan . withBold $ def
     , _theme_link = withUnderline UnderlineSingle def
     , _theme_buttonFocused = def
     , _theme_buttonUnfocused = def
