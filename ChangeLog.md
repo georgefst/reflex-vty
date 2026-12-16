@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Fix: `textWithAlignment` and `wrapTextImage` now align text. Previously every line was drawn left-aligned, as `wrapTextImage` dropped each line's offset.
+* Fix: the built-in themes now use their published colours. Dracula's text is its `f8f8f2` rather than the terminal's white; Zenburn's background, border, title, link and focused button are from its palette; Gruvbox's border is its `bg3`, as for Vim's split; and Charm follows huh's `ThemeCharm`, with indigo and fuchsia accents rather than the terminal's magenta.
 
 ## 1.3.0.1
 

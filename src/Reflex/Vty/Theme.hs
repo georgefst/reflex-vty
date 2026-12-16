@@ -60,29 +60,30 @@ darkTheme =
     { _theme_default = withForeground green . withBackground black $ def
     }
 
--- | The Charm theme: magenta/purple accents on a dark background.
+-- | The Charm theme: indigo and fuchsia accents, after huh's @ThemeCharm@, on a dark background (which huh leaves to
+-- the terminal).
 charmTheme :: Theme
 charmTheme =
   defTheme
-    { _theme_default = withForeground white . withBackground (rgbColor 22 18 30) $ def
-    , _theme_border = withForeground magenta def
-    , _theme_title = withForeground magenta . withBold $ def
-    , _theme_link = withForeground magenta . withUnderline UnderlineSingle $ def
-    , _theme_buttonFocused = withForeground magenta . withBold $ def
-    , _theme_buttonUnfocused = withForeground white def
+    { _theme_default = withForeground (rgbColor 208 208 208) . withBackground (rgbColor 22 18 30) $ def
+    , _theme_border = withForeground (rgbColor 68 68 68) def
+    , _theme_title = withForeground (rgbColor 117 113 249) . withBold $ def
+    , _theme_link = withForeground (rgbColor 247 128 226) . withUnderline UnderlineSingle $ def
+    , _theme_buttonFocused = withForeground (rgbColor 255 253 245) . withBackground (rgbColor 247 128 226) $ def
+    , _theme_buttonUnfocused = withForeground (rgbColor 208 208 208) . withBackground (rgbColor 58 58 58) $ def
     , _theme_textInputCursor = withReverse def
     }
 
--- | The Dracula theme: pink/cyan/green on a dark background.
+-- | The Dracula theme: orange/cyan/purple on a dark background.
 draculaTheme :: Theme
 draculaTheme =
   defTheme
-    { _theme_default = withForeground white . withBackground (rgbColor 40 42 54) $ def
+    { _theme_default = withForeground (rgbColor 248 248 242) . withBackground (rgbColor 40 42 54) $ def
     , _theme_border = withForeground (rgbColor 98 114 164) def
     , _theme_title = withForeground (rgbColor 255 184 108) . withBold $ def
     , _theme_link = withForeground (rgbColor 139 233 253) . withUnderline UnderlineSingle $ def
     , _theme_buttonFocused = withForeground (rgbColor 189 147 249) . withBold $ def
-    , _theme_buttonUnfocused = withForeground white def
+    , _theme_buttonUnfocused = withForeground (rgbColor 248 248 242) def
     , _theme_textInputCursor = withReverse def
     }
 
@@ -103,11 +104,11 @@ nordTheme =
 zenburnTheme :: Theme
 zenburnTheme =
   defTheme
-    { _theme_default = withForeground (rgbColor 220 220 204) . withBackground (rgbColor 64 64 64) $ def
-    , _theme_border = withForeground (rgbColor 102 153 153) def
-    , _theme_title = withForeground (rgbColor 233 233 191) . withBold $ def
-    , _theme_link = withForeground (rgbColor 159 159 95) . withUnderline UnderlineSingle $ def
-    , _theme_buttonFocused = withForeground (rgbColor 159 159 95) . withBold $ def
+    { _theme_default = withForeground (rgbColor 220 220 204) . withBackground (rgbColor 63 63 63) $ def
+    , _theme_border = withForeground (rgbColor 111 111 111) def
+    , _theme_title = withForeground (rgbColor 240 223 175) . withBold $ def
+    , _theme_link = withForeground (rgbColor 240 223 175) . withUnderline UnderlineSingle $ def
+    , _theme_buttonFocused = withForeground (rgbColor 240 223 175) . withBold $ def
     , _theme_buttonUnfocused = withForeground (rgbColor 220 220 204) def
     , _theme_textInputCursor = withReverse def
     }
@@ -117,7 +118,7 @@ gruvboxTheme :: Theme
 gruvboxTheme =
   defTheme
     { _theme_default = withForeground (rgbColor 235 219 178) . withBackground (rgbColor 40 40 40) $ def
-    , _theme_border = withForeground (rgbColor 152 151 26) def
+    , _theme_border = withForeground (rgbColor 102 92 84) def
     , _theme_title = withForeground (rgbColor 250 189 47) . withBold $ def
     , _theme_link = withForeground (rgbColor 131 165 152) . withUnderline UnderlineSingle $ def
     , _theme_buttonFocused = withForeground (rgbColor 214 93 14) . withBold $ def
