@@ -36,6 +36,7 @@ module Reflex.Vty.Widget.Key
 
     -- * Rendering
   , keyComboText
+  , keyHelpLines
 
     -- * Widgets
   , keyEvents
@@ -216,10 +217,18 @@ withKeyMap km child = do
       V.EvKey k mods -> Map.lookup (k, mods) tbl
       _ -> Nothing
 
--- | Render one line per effective binding: the key combinations
--- joined with @\/@, two spaces, then the help text. Lines wrap to the
--- viewport with the ambient theme. Nothing is rendered for a
--- zero-area viewport or an empty map.
+-- | One line per effective binding: the key combinations joined with
+-- @\/@, two spaces, then the help text. 'keyHelp' draws these, so
+-- their widths say how much room it needs to fit without wrapping.
+keyHelpLines :: KeyMap action -> [Text]
+keyHelpLines km =
+  [ T.intercalate " / " (map keyComboText (_keyBinding_keys b)) <> "  " <> _keyBinding_help b
+  | b <- effectiveBindings km
+  ]
+
+-- | Render the 'keyHelpLines'. Lines wrap to the viewport with the
+-- ambient theme. Nothing is rendered for a zero-area viewport or an
+-- empty map.
 keyHelp
   :: forall t m action
    . (Reflex t, Monad m, Core.HasDisplayRegion t m, Core.HasImageWriter t m, Core.HasTheme t m)
@@ -233,10 +242,7 @@ keyHelp km = do
     ffor (current ((,,,) <$> km <*> w <*> h) <*> attrsB) $ \(km', wd, ht, attrs) ->
       let wd' = max 0 wd
           ht' = max 0 ht
-          lines_ =
-            [ T.intercalate " / " (map keyComboText (_keyBinding_keys b)) <> "  " <> _keyBinding_help b
-            | b <- effectiveBindings km'
-            ]
+          lines_ = keyHelpLines km'
        in if wd' == 0 || ht' == 0 || null lines_
             then []
             else

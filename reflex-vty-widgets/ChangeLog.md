@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `keyComboText` shows `KBackTab` as `Shift+Tab`.
+- Add `keyHelpLines`, the lines `keyHelp` draws, for sizing whatever shows them.
 
 ## 0.1.0.0
 
